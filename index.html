@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1e3a8a">
   <style>
     :root { --primary: #1e3a8a; --bg: #f3f4f6; --card: #ffffff; --border: #d1d5db; }
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    * { box-sizing: bordهer-box; font-family: Tahoma, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: #1f2937; padding-bottom: 40px; }
     header { background: var(--primary); color: #fff; padding: 16px; text-align: center; }
     header h1 { margin: 0; font-size: 20px; }
@@ -274,5 +274,106 @@
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 </script>
+  <!-- ===== نظام القفل والتفعيل المباشر (Firebase) ===== -->
+<style>
+  #activation-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    font-family: system-ui, -apple-system, sans-serif;
+    direction: rtl;
+  }
+  .gate-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 18px;
+    padding: 28px 22px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    text-align: center;
+  }
+  .gate-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+  }
+  .gate-title {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 21px;
+    font-weight: 800;
+  }
+  .gate-sub {
+    margin: 0 0 18px;
+    color: #475569;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .gate-device {
+    background: #f1f5f9;
+    color: #334155;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    margin-bottom: 16px;
+    font-family: monospace;
+    direction: ltr;
+  }
+  .gate-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 16px;
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  .gate-input:focus {
+    border-color: #1d4ed8;
+  }
+  .gate-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .gate-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+  .gate-wa {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border-radius: 12px;
+    background: #16a34a;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .gate-msg {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 20px;
+  }
+  .gate-msg.err { color: #dc2626; }
+
 </body>
 </html>
