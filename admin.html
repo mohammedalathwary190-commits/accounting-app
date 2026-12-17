@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>لوحة التحكم - نظام تفعيل تطبيق المحاسبة</title>
+
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 22px; width: 100%; max-width: 680px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); margin-top: 20px; }
+    h1, h2 { margin-top: 0; color: #38bdf8; }
+    label { display: block; margin-bottom: 6px; font-size: 14px; color: #cbd5e1; }
+    input, select { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 14px; }
+    button { background: #0284c7; color: #fff; border: none; padding: 11px 16px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; }
+    button:hover { background: #0369a1; }
+    .btn-danger { background: #dc2626; padding: 6px 10px; font-size: 13px; width: auto; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-copy { background: #10b981; padding: 6px 10px; font-size: 13px; width: auto; margin-left: 6px; }
+    .hidden { display: none; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .code-item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+    .active { background: #065f46; color: #6ee7b7; }
+    .unused { background: #1e3a8a; color: #93c5fd; }
+    .revoked { background: #7f1d1d; color: #fca5a5; }
+    .muted { color: #94a3b8; font-size: 13px; }
+    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginBox" class="card" style="max-width: 400px; margin-top: 60px;">
+    <h2>دخول لوحة الإدارة</h2>
+    <label>كلمة المرور الإدارية</label>
+    <input type="password" id="adminPass" placeholder="أدخل كلمة المرور..." />
+    <button onclick="login()">دخول</button>
+    <p id="loginErr" style="color:#f87171; font-size:14px; margin-bottom:0;"></p>
+  </div>
+
+  <!-- لوحة التحكم الرئيسية -->
+  <div id="dashboard" class="card hidden">
+    <h1>لوحة إدارة أكواد التفعيل</h1>
+    <div class="grid">
+      <div>
+        <label>اسم العميل / ملاحظة</label>
+        <input type="text" id="clientName" placeholder="مثال: محل الأمانة" />
+      </div>
+      <div>
+        <label>مدة الاشتراك</label>
+        <select id="durationDays">
+          <option value="7">أسبوع (7 أيام - تجريبي)</option>
+          <option value="30" selected>شهر (30 يوم)</option>
+          <option value="90">3 أشهر (90 يوم)</option>
+          <option value="365">سنة كاملة (365 يوم)</option>
+          <option value="3650">مدى الحياة</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="generateCode()">+ توليد كود تفعيل جديد</button>
+
+    <hr style="border-color:#334155; margin: 22px 0;" />
+    <h2>الأكواد والأجهزة المسجلة</h2>
+    <div id="codesList"><p class="muted">جاري تحميل البيانات من Firebase...</p></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBo5pUJ7HFg6DAls-a9FH5SEsVgtxAbzQM",
+      authDomain: "accounting-app-601b2.firebaseapp.com",
+      projectId: "accounting-app-601b2",
+      storageBucket: "accounting-app-601b2.firebasestorage.app",
+      messagingSenderId: "843884915295",
+      appId: "1:843884915295:web:04a6d87603b66f9ec92a55"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const ADMIN_PIN = "780447";
+
+    window.login = () => {
+      const val = document.getElementById("adminPass").value.trim();
+      if (val === ADMIN_PIN) {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+        loadCodes();
+      } else {
+        document.getElementById("loginErr").textContent = "كلمة المرور غير صحيحة!";
+      }
+    };
+
+    function randomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const part = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      return `ACC-${part()}-${part()}`;
+    }
+
+    window.generateCode = async () => {
+      const client = document.getElementById("clientName").value.trim() || "عميل بدون اسم";
+      const days = parseInt(document.getElementById("durationDays").value, 10);
+      const code = randomCode();
+
+      try {
+        await setDoc(doc(db, "activations", code), {
+          code,
+          client,
+          days,
+          status: "unused",
+          deviceId: null,
+          createdAt: Date.now(),
+          activatedAt: null,
+          expiresAt: null
+        });
+        document.getElementById("clientName").value = "";
+      } catch (err) {
+        alert("خطأ في الاتصال بـ Firebase: " + err.message);
+      }
+    };
+
+    window.revokeCode = async (code) => {
+      if (!confirm(`هل تريد بالتأكيد إلغاء وتجميد الكود ${code}؟`)) return;
+      await updateDoc(doc(db, "activations", code), { status: "revoked" });
+    };
+
+    window.copyCode = (code) => {
+      navigator.clipboard.writeText(code);
+      alert("تم نسخ الكود: " + code);
+    };
+
+    function loadCodes() {
+      const q = query(collection(db, "activations"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        const container = document.getElementById("codesList");
+        if (snapshot.empty) {
+          container.innerHTML = '<p class="muted">لا توجد أكواد بعد. ولّد أول كود بالأعلى.</p>';
+          return;
+        }
+        container.innerHTML = "";
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data();
+          let badgeClass = "unused", badgeText = "جاهز للتفعيل";
+          if (d.status === "active") { badgeClass = "active"; badgeText = "مفعّل"; }
+          if (d.status === "revoked") { badgeClass = "revoked"; badgeText = "ملغي / محظور"; }
+
+          const exp = d.expiresAt ? new Date(d.expiresAt).toLocaleDateString("ar-EG") : `${d.days} يوم عند التفعيل`;
+          const dev = d.deviceId ? `الجهاز: ${d.deviceId.slice(0, 12)}...` : "غير مرتبط بجهاز بعد";
+
+          const div = document.createElement("div");
+          div.className = "code-item";
+          div.innerHTML = `
+            <div>
+              <strong style="font-size:16px; letter-spacing:1px; color:#f8fafc;">${d.code}</strong>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+              <div class="muted" style="margin-top:4px;">العميل: ${d.client} | الصلاحية: ${exp}</div>
+              <div class="muted">${dev}</div>
+            </div>
+            <div>
+              <button class="btn-copy" onclick="copyCode('${d.code}')">نسخ</button>
+              ${d.status !== "revoked" ? `<button class="btn-danger" onclick="revokeCode('${d.code}')">إلغاء</button>` : ""}
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
