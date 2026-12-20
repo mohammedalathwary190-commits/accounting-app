@@ -1,379 +1,119 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>النظام المحاسبي المتكامل</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1e3a8a">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مساعد القيود المحاسبية</title>
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.json" />
   <style>
-    :root { --primary: #1e3a8a; --bg: #f3f4f6; --card: #ffffff; --border: #d1d5db; }
-    * { box-sizing: bordهer-box; font-family: Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: #1f2937; padding-bottom: 40px; }
-    header { background: var(--primary); color: #fff; padding: 16px; text-align: center; }
-    header h1 { margin: 0; font-size: 20px; }
-    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
-    nav { display: flex; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-    nav button { flex: 1; padding: 12px 6px; border: none; background: none; font-weight: bold; color: #4b5563; cursor: pointer; font-size: 14px; }
-    nav button.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
-    .container { max-width: 900px; margin: 16px auto; padding: 0 12px; }
-    .section { display: none; }
-    .section.active { display: block; }
-    .card { background: var(--card); border-radius: 10px; padding: 14px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 12px; margin-bottom: 4px; font-weight: bold; }
-    input, select { width: 100%; padding: 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
-    .btn { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; font-size: 14px; }
-    .btn-danger { background: #dc2626; padding: 5px 8px; font-size: 12px; width: auto; margin: 0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 16px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { background: #0f766e; color: #fff; padding: 16px; border-radius: 12px; margin-bottom: 16px; text-align: center; }
+    .card { background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    input, button { padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #0f766e; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #115e59; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; background: #fff; }
-    th, td { border: 1px solid var(--border); padding: 8px 6px; text-align: center; }
-    th { background: #e5e7eb; color: #111827; }
-    .total-row { background: #dbeafe; font-weight: bold; }
-    .msg { padding: 8px; border-radius: 6px; margin-top: 8px; font-size: 13px; display: none; }
-    .msg.err { background: #fee2e2; color: #991b1b; display: block; }
-    .msg.ok { background: #dcfce7; color: #166534; display: block; }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: center; }
+    th { background: #f8fafc; color: #0f766e; }
+    .empty { color: #64748b; text-align: center; padding: 16px; }
   </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <h2 style="margin:0;">مساعد القيود المحاسبية</h2>
+      <small>تطبيق ويب تقدمي (يعمل على الجوال واللابتوب)</small>
+    </header>
 
-<header>
-  <h1>النظام المحاسبي المتكامل</h1>
-  <p>إعداد: محمد الأثوري | للتواصل: 780447347</p>
-</header>
-
-<nav>
-  <button class="active" onclick="showTab('journal', this)">قيود اليومية</button>
-  <button onclick="showTab('ledger', this)">دفتر الأستاذ</button>
-  <button onclick="showTab('trial', this)">ميزان المراجعة</button>
-</nav>
-
-<div class="container">
-  <!-- قيود اليومية -->
-  <div id="journal" class="section active">
     <div class="card">
-      <h3 style="margin-top:0;">تسجيل قيد يومية جديد</h3>
-      <div class="form-grid">
-        <div>
-          <label>الحساب المدين (من حـ/)</label>
-          <input type="text" id="debitAcc" placeholder="مثال: الصندوق">
-        </div>
-        <div>
-          <label>الحساب الدائن (إلى حـ/)</label>
-          <input type="text" id="creditAcc" placeholder="مثال: رأس المال">
-        </div>
-        <div>
-          <label>المبلغ</label>
-          <input type="number" id="amount" placeholder="0" min="0" step="any">
-        </div>
-        <div>
-          <label>التاريخ</label>
-          <input type="date" id="entryDate">
-        </div>
-      </div>
-      <div style="margin-top:10px;">
-        <label>البيان (شرح القيد)</label>
-        <input type="text" id="desc" placeholder="مثال: إيداع رأس المال في الصندوق">
-      </div>
-      <button class="btn" onclick="addEntry()">حفظ القيد</button>
-      <div id="statusMsg" class="msg"></div>
+      <h3 style="margin-top:0;">إضافة قيد جديد</h3>
+      <form id="entryForm" class="grid">
+        <input type="number" id="debit" placeholder="مدين" min="0" step="any" required />
+        <input type="number" id="credit" placeholder="دائن" min="0" step="any" required />
+        <input type="text" id="desc" placeholder="البيان" required />
+        <input type="date" id="date" required />
+        <input type="text" id="entryNo" placeholder="رقم القيد" required />
+        <button type="submit">حفظ القيد</button>
+      </form>
     </div>
 
-    <div class="card table-wrap">
-      <h3 style="margin-top:0;">دفتر اليومية العامة</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>مدين</th>
-            <th>دائن</th>
-            <th>البيان</th>
-            <th>التاريخ</th>
-            <th>رقم القيد</th>
-            <th>حذف</th>
-          </tr>
-        </thead>
-        <tbody id="journalBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- دفتر الأستاذ -->
-  <div id="ledger" class="section">
     <div class="card">
-      <label>اختر الحساب لعرض كشفه:</label>
-      <select id="accountSelect" onchange="renderLedger()"></select>
-    </div>
-    <div class="card table-wrap">
-      <h3 id="ledgerTitle" style="margin-top:0;">دفتر الأستاذ</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>مدين</th>
-            <th>دائن</th>
-            <th>البيان</th>
-            <th>التاريخ</th>
-            <th>رقم القيد</th>
-          </tr>
-        </thead>
-        <tbody id="ledgerBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- ميزان المراجعة -->
-  <div id="trial" class="section">
-    <div class="card table-wrap">
-      <h3 style="margin-top:0;">ميزان المراجعة بالأرصدة والمجاميع</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>مجموع مدين</th>
-            <th>مجموع دائن</th>
-            <th>رصيد مدين</th>
-            <th>رصيد دائن</th>
-            <th>اسم الحساب</th>
-          </tr>
-        </thead>
-        <tbody id="trialBody"></tbody>
-      </table>
+      <h3 style="margin-top:0;">دفتر اليومية</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>مدين</th>
+              <th>دائن</th>
+              <th>البيان</th>
+              <th>التاريخ</th>
+              <th>رقم القيد</th>
+            </tr>
+          </thead>
+          <tbody id="entriesBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyMsg" class="empty">لا توجد قيود مسجلة بعد.</div>
     </div>
   </div>
-</div>
 
-<script>
-  let entries = JSON.parse(localStorage.getItem('acc_entries_v1') || '[]');
-  document.getElementById('entryDate').valueAsDate = new Date();
+  <script>
+    const STORAGE_KEY = 'acc_entries_v1';
+    const form = document.getElementById('entryForm');
+    const body = document.getElementById('entriesBody');
+    const emptyMsg = document.getElementById('emptyMsg');
 
-  function showTab(id, btn) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-    if (id === 'ledger') updateAccountList();
-    if (id === 'trial') renderTrialBalance();
-  }
+    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
-  function addEntry() {
-    const debitAcc = document.getElementById('debitAcc').value.trim();
-    const creditAcc = document.getElementById('creditAcc').value.trim();
-    const amount = parseFloat(document.getElementById('amount').value);
-    const date = document.getElementById('entryDate').value;
-    const desc = document.getElementById('desc').value.trim();
-    const msg = document.getElementById('statusMsg');
-
-    if (!debitAcc || !creditAcc || isNaN(amount) || amount <= 0 || !date) {
-      msg.className = 'msg err';
-      msg.textContent = 'يرجى تعبئة الحساب المدين والدائن والمبلغ والتاريخ بشكل صحيح.';
-      return;
+    function render() {
+      body.innerHTML = '';
+      emptyMsg.style.display = entries.length ? 'none' : 'block';
+      entries.forEach((item) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.debit}</td>
+          <td>${item.credit}</td>
+          <td>${item.desc}</td>
+          <td>${item.date}</td>
+          <td>${item.entryNo}</td>
+        `;
+        body.appendChild(tr);
+      });
     }
 
-    const id = entries.length ? entries[entries.length - 1].id + 1 : 1;
-    entries.push({ id, date, debitAcc, creditAcc, amount, desc });
-    localStorage.setItem('acc_entries_v1', JSON.stringify(entries));
-
-    document.getElementById('debitAcc').value = '';
-    document.getElementById('creditAcc').value = '';
-    document.getElementById('amount').value = '';
-    document.getElementById('desc').value = '';
-
-    msg.className = 'msg ok';
-    msg.textContent = 'تم حفظ القيد بنجاح.';
-    renderJournal();
-  }
-
-  function deleteEntry(id) {
-    entries = entries.filter(e => e.id !== id);
-    localStorage.setItem('acc_entries_v1', JSON.stringify(entries));
-    renderJournal();
-  }
-
-  function renderJournal() {
-    const tbody = document.getElementById('journalBody');
-    tbody.innerHTML = '';
-    entries.forEach(e => {
-      tbody.innerHTML += `
-        <tr>
-          <td>${e.amount.toLocaleString()}</td>
-          <td>-</td>
-          <td>من حـ/ ${e.debitAcc}</td>
-          <td rowspan="2">${e.date}</td>
-          <td rowspan="2">${e.id}</td>
-          <td rowspan="2"><button class="btn btn-danger" onclick="deleteEntry(${e.id})">حذف</button></td>
-        </tr>
-        <tr>
-          <td>-</td>
-          <td>${e.amount.toLocaleString()}</td>
-          <td>إلى حـ/ ${e.creditAcc}<br><small style="color:#6b7280;">${e.desc || ''}</small></td>
-        </tr>
-      `;
-    });
-  }
-
-  function getAccounts() {
-    const set = new Set();
-    entries.forEach(e => { set.add(e.debitAcc); set.add(e.creditAcc); });
-    return Array.from(set);
-  }
-
-  function updateAccountList() {
-    const sel = document.getElementById('accountSelect');
-    const accs = getAccounts();
-    sel.innerHTML = accs.length
-      ? accs.map(a => `<option value="${a}">${a}</option>`).join('')
-      : '<option value="">لا توجد حسابات بعد</option>';
-    renderLedger();
-  }
-
-  function renderLedger() {
-    const acc = document.getElementById('accountSelect').value;
-    const tbody = document.getElementById('ledgerBody');
-    document.getElementById('ledgerTitle').textContent = acc ? `حساب: ${acc}` : 'دفتر الأستاذ';
-    tbody.innerHTML = '';
-    if (!acc) return;
-
-    let sumD = 0, sumC = 0;
-    entries.forEach(e => {
-      if (e.debitAcc === acc) {
-        sumD += e.amount;
-        tbody.innerHTML += `<tr><td>${e.amount.toLocaleString()}</td><td>-</td><td>إلى حـ/ ${e.creditAcc} (${e.desc || '-'})</td><td>${e.date}</td><td>${e.id}</td></tr>`;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const debit = parseFloat(document.getElementById('debit').value) || 0;
+      const credit = parseFloat(document.getElementById('credit').value) || 0;
+      if (debit !== credit) {
+        alert('تنبيه: القيد غير متوازن! يجب أن يتساوى المدين مع الدائن.');
+        return;
       }
-      if (e.creditAcc === acc) {
-        sumC += e.amount;
-        tbody.innerHTML += `<tr><td>-</td><td>${e.amount.toLocaleString()}</td><td>من حـ/ ${e.debitAcc} (${e.desc || '-'})</td><td>${e.date}</td><td>${e.id}</td></tr>`;
-      }
-    });
-    const bal = sumD - sumC;
-    tbody.innerHTML += `<tr class="total-row"><td>${sumD.toLocaleString()}</td><td>${sumC.toLocaleString()}</td><td colspan="3">الرصيد: ${Math.abs(bal).toLocaleString()} (${bal >= 0 ? 'مدين' : 'دائن'})</td></tr>`;
-  }
-
-  function renderTrialBalance() {
-    const tbody = document.getElementById('trialBody');
-    tbody.innerHTML = '';
-    const accs = getAccounts();
-    let tSumD = 0, tSumC = 0, tBalD = 0, tBalC = 0;
-
-    accs.forEach(acc => {
-      let sumD = 0, sumC = 0;
-      entries.forEach(e => {
-        if (e.debitAcc === acc) sumD += e.amount;
-        if (e.creditAcc === acc) sumC += e.amount;
+      entries.push({
+        debit,
+        credit,
+        desc: document.getElementById('desc').value.trim(),
+        date: document.getElementById('date').value,
+        entryNo: document.getElementById('entryNo').value.trim()
       });
-      const balD = sumD > sumC ? sumD - sumC : 0;
-      const balC = sumC > sumD ? sumC - sumD : 0;
-      tSumD += sumD; tSumC += sumC; tBalD += balD; tBalC += balC;
-
-      tbody.innerHTML += `<tr><td>${sumD.toLocaleString()}</td><td>${sumC.toLocaleString()}</td><td>${balD ? balD.toLocaleString() : '-'}</td><td>${balC ? balC.toLocaleString() : '-'}</td><td>${acc}</td></tr>`;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      form.reset();
+      render();
     });
 
-    tbody.innerHTML += `<tr class="total-row"><td>${tSumD.toLocaleString()}</td><td>${tSumC.toLocaleString()}</td><td>${tBalD.toLocaleString()}</td><td>${tBalC.toLocaleString()}</td><td>الإجمالي</td></tr>`;
-  }
+    render();
 
-  renderJournal();
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
-</script>
-  <!-- ===== نظام القفل والتفعيل المباشر (Firebase) ===== -->
-<style>
-  #activation-gate {
-    position: fixed;
-    inset: 0;
-    z-index: 999999;
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    font-family: system-ui, -apple-system, sans-serif;
-    direction: rtl;
-  }
-  .gate-card {
-    background: #ffffff;
-    width: 100%;
-    max-width: 400px;
-    border-radius: 18px;
-    padding: 28px 22px;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-    text-align: center;
-  }
-  .gate-icon {
-    font-size: 42px;
-    margin-bottom: 10px;
-  }
-  .gate-title {
-    margin: 0 0 6px;
-    color: #0f172a;
-    font-size: 21px;
-    font-weight: 800;
-  }
-  .gate-sub {
-    margin: 0 0 18px;
-    color: #475569;
-    font-size: 13.5px;
-    line-height: 1.6;
-  }
-  .gate-device {
-    background: #f1f5f9;
-    color: #334155;
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 12px;
-    margin-bottom: 16px;
-    font-family: monospace;
-    direction: ltr;
-  }
-  .gate-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 13px 14px;
-    border: 2px solid #cbd5e1;
-    border-radius: 12px;
-    font-size: 16px;
-    text-align: center;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    outline: none;
-    margin-bottom: 12px;
-  }
-  .gate-input:focus {
-    border-color: #1d4ed8;
-  }
-  .gate-btn {
-    width: 100%;
-    padding: 13px;
-    border: none;
-    border-radius: 12px;
-    background: #1d4ed8;
-    color: #fff;
-    font-size: 15.5px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-bottom: 10px;
-  }
-  .gate-btn:disabled {
-    background: #94a3b8;
-    cursor: not-allowed;
-  }
-  .gate-wa {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 11px;
-    border-radius: 12px;
-    background: #16a34a;
-    color: #fff;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 700;
-  }
-  .gate-msg {
-    margin-top: 12px;
-    font-size: 13px;
-    font-weight: 600;
-    min-height: 20px;
-  }
-  .gate-msg.err { color: #dc2626; }
-
+    // تسجيل Service Worker ليعمل التطبيق كـ PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
 </body>
 </html>
